@@ -3,12 +3,12 @@
 // Part of the "Reviews Updated" plugin by lat9
 // Copyright (C) 2023-2026, Vinos de Frutas Tropicales
 //
-// Last updated: v3.0.0
+// Last updated: v3.0.1
 //
 class zcObserverReviewsUpdated extends base
 {
     protected bool $in_product_reviews_write_page = false;
-    protected int $guest_customer_id = false;
+    protected int $guest_customer_id = -1;
 
     public function __construct()
     {
@@ -110,7 +110,6 @@ class zcObserverReviewsUpdated extends base
             //
             case 'NOTIFY_HEADER_START_PRODUCT_REVIEWS_WRITE':
                 $this->in_product_reviews_write_page = true;
-                $GLOBALS['guest_reviews_enabled'] = true;
                 $_SESSION['customer_id'] = 0;
                 break;
 
@@ -125,7 +124,11 @@ class zcObserverReviewsUpdated extends base
             // review's database storage and email processing.
             //
             case 'NOTIFY_REVIEWS_WRITE_CAPTCHA_CHECK':
-                global $review_name, $msgStack, $error, $reviewer;
+                global $review_name, $messageStack, $error, $reviewer;
+
+                if ($this->in_product_reviews_write_page === false) {
+                    return;
+                }
 
                 $review_name = $_POST['review_name'] ?? '';
                 $review_name = strip_tags($review_name);
@@ -146,20 +149,24 @@ class zcObserverReviewsUpdated extends base
             // header processing.
             //
             case 'NOTIFY_HEADER_END_PRODUCT_REVIEWS_WRITE':
-                global $review_name;
+                global $reviewer, $review_name;
 
-                if (empty($_SESSION['customer_id'])) {
-                    if ($this->guest_customer_id !== -1) {
-                        $review_name = strip_tags($review_name ?? '');
-                        $_SESSION['customer_id'] = $this->guest_customer_id;
+                $review_name = strip_tags($review_name ?? '');
 
-                        // ----
-                        // "Attach" to the footer-end notification, where the plugins javascript
-                        // is inserted to 
-                        $this->attach($this, ['NOTIFY_FOOTER_END']);
-                    } else {
-                        unset($_SESSION['customer_id']);
-                    }
+                $reviewer->fields = [
+                    'customers_firstname' => '',
+                    'customers_lastname' => '',
+                ];
+
+                // ----
+                // "Attach" to the footer-end notification, where the plugins javascript
+                // is inserted to 
+                $this->attach($this, ['NOTIFY_FOOTER_END']);
+
+                if ($this->guest_customer_id !== -1) {
+                    $_SESSION['customer_id'] = $this->guest_customer_id;
+                } else {
+                    unset($_SESSION['customer_id']);
                 }
                 break;
 
@@ -172,19 +179,21 @@ class zcObserverReviewsUpdated extends base
 ?>
 <script id="rbg">
 $(function() {
-    $('#reviewsWriteReviewer', '#productsReviewWrite-card-header').html('<?= SUB_TITLE_FROM ?>');
-    $('#reviewsWriteReviewer').after('<div id="reviewerName">' + drawReviewerName() + '</div>');
+    $('#reviewsWriteReviewer', '#productsReviewWrite-card-header').text('<?= SUB_TITLE_FROM ?>');
+    $('#reviewsWriteReviewsRate').before('<hr><div id="reviewerName">' + drawReviewerName() + '</div>');
     if ($('#productsReviewWrite-card-body:has(div.alert)').length) {
-        $('#productsReviewWrite-card-body > div.alert').after('\'' + drawReviewerName() + '\'');
+        $('#productsReviewWrite-card-body div.alert:last').after(drawReviewerName());
     } else {
-        $('#productsReviewWrite-card-body').after('\'' + drawReviewerName() + '\'');
+        $('#productsReviewWrite-card-body').prepend(drawReviewerName());
     }
 
     function drawReviewerName()
     {
-        return
+        let name =
             '<label" for="review-name"><?= TEXT_REVIEW_NAME ?></label>' +
-            '<?= zen_draw_input_field('review_name', zen_output_string_protected($review_name ?? ''), zen_set_field_length(TABLE_REVIEWS, 'customers_name', 40) . ' id="review-name"') ?>';
+            '<?= zen_draw_input_field('review_name', $review_name ?? '', zen_set_field_length(TABLE_REVIEWS, 'customers_name', 40) . ' id="review-name"') ?>';
+        return name;
+
     }
 });
 </script>

@@ -3,17 +3,11 @@
 // Part of the "Reviews Updated" plugin by lat9
 // Copyright (C) 2023-2026, Vinos de Frutas Tropicales
 //
-// Last updated: v3.0.0
+// Last updated: v3.0.1
 //
-// -----
-// If the plugin's processing is not enabled, no language overrides needed.
-//
-if (!isset($GLOBALS['guest_reviews_enabled'])) {
-    return [];
-}
 
 // -----
-// Otherwise, provide the override for the SUB_TITLE_REVIEW definition and add the
+// Provide the override for the SUB_TITLE_REVIEW definition and add the
 // couple of guest-related language definitions.
 //
 $defines = [
