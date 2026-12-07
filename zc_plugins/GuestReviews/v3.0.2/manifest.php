@@ -1,6 +1,6 @@
 <?php
 return [
-    'pluginVersion' => 'v3.0.1',
+    'pluginVersion' => 'v3.0.2',
     'pluginName' => 'Enable Guest Reviews',
     'pluginDescription' => 'Enables reviews to be written by guests — controlled by an admin configuration value. ',
     'pluginAuthor' => 'Vinos de Frutas Tropicales (lat9)',
