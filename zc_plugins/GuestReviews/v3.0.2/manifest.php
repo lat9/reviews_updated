@@ -4,7 +4,7 @@ return [
     'pluginName' => 'Enable Guest Reviews',
     'pluginDescription' => 'Enables reviews to be written by guests — controlled by an admin configuration value. ',
     'pluginAuthor' => 'Vinos de Frutas Tropicales (lat9)',
-    'pluginId' => 524, // ID from Zen Cart forum
+    'pluginId' => 1442, // ID from Zen Cart forum
     'zcVersions' => [],
     'changelog' => '', // online URL (eg github release tag page, or changelog file there) or local filename only, ie: changelog.txt (in same dir as this manifest file)
     'github_repo' => 'https://github.com/lat9/reviews_updated', // url
