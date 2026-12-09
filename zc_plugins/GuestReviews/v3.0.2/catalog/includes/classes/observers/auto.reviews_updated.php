@@ -3,7 +3,7 @@
 // Part of the "Reviews Updated" plugin by lat9
 // Copyright (C) 2023-2026, Vinos de Frutas Tropicales
 //
-// Last updated: v3.0.1
+// Last updated: v3.0.2
 //
 class zcObserverReviewsUpdated extends base
 {
@@ -179,21 +179,24 @@ class zcObserverReviewsUpdated extends base
 ?>
 <script id="rbg">
 $(function() {
-    $('#reviewsWriteReviewer', '#productsReviewWrite-card-header').text('<?= SUB_TITLE_FROM ?>');
-    $('#reviewsWriteReviewsRate').before('<hr><div id="reviewerName">' + drawReviewerName() + '</div>');
+    $('#reviewsWriteReviewer').html('<?= SUB_TITLE_FROM_GUEST ?>');
+    $('#productsReviewWrite-card-header').html('<?= SUB_TITLE_FROM_GUEST ?>');
+    $('#reviewsWriteReviewsRate').before('<div id="reviewerName">' + drawReviewerName(0) + '</div>');
     if ($('#productsReviewWrite-card-body:has(div.alert)').length) {
-        $('#productsReviewWrite-card-body div.alert:last').after(drawReviewerName());
+        $('#productsReviewWrite-card-body div.alert:last').after(drawReviewerName(1));
     } else {
-        $('#productsReviewWrite-card-body').prepend(drawReviewerName());
+        $('#productsReviewWrite-card-body').prepend(drawReviewerName(1));
     }
 
-    function drawReviewerName()
+    function drawReviewerName(is_bootstrap)
     {
-        let name =
-            '<label" for="review-name"><?= TEXT_REVIEW_NAME ?></label>' +
-            '<?= zen_draw_input_field('review_name', $review_name ?? '', zen_set_field_length(TABLE_REVIEWS, 'customers_name', 40) . ' id="review-name"') ?>';
-        return name;
+        const label = '<label class="font-weight-bold col-sm-2 col-form-label" for="review-name"><?= TEXT_REVIEW_NAME ?></label>';
+        const name = '<?= zen_draw_input_field('review_name', $review_name ?? '', zen_set_field_length(TABLE_REVIEWS, 'customers_name', 40) . ' id="review-name" class="form-control"') ?>';
+        if (is_bootstrap === 0) {
+            return label + name;
+        }
 
+        return '<div class="form-group row pt-2">' + label + '<div class="col-sm-10">' + name + '</div></div>';
     }
 });
 </script>
@@ -204,7 +207,7 @@ $(function() {
                 break;
         }
     }
-    
+
     protected function zenConfig(string $key, mixed $default = null): mixed
     {
         if (function_exists('zen_config')) {
